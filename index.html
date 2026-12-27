@@ -54,14 +54,37 @@ BUAT VIDEO AI
 <button onclick="speechSynthesis.cancel()">⏹ HENTIKAN</button>
 </div>
 <div class="card">
+
 <h3>✂️ Video Editor</h3>
+
+<label>Pilih Video</label>
 <input type="file" id="video" accept="video/*">
+
+<label>Pilih Audio Narasi</label>
+<input type="file" id="audio" accept="audio/*">
+
 <button onclick="document.querySelector('#preview video')?.play()">▶ PUTAR VIDEO</button>
+
 <button onclick="document.querySelector('#preview video')?.pause()">⏸ JEDA VIDEO</button>
-<div id="preview"></div>
+
 <button onclick="document.getElementById('preview').replaceChildren()">🗑️ HAPUS VIDEO</button>
-<button onclick="unduhVideo()">UNDUH VIDEO</button>
+
+<div id="preview"></div>
+<audio id="audioPreview" controls style="width:100%;margin-top:10px"></audio>
+
+<button onclick="document.getElementById('audioPreview').play()">▶ PUTAR NARASI</button>
+<button onclick="document.getElementById('audioPreview').pause()">⏸ JEDA NARASI</button>
 </div>
+
+<script>
+document.getElementById('audio').addEventListener('change', function(){
+  if(this.files[0]){
+    document.getElementById('audioPreview').src =
+    URL.createObjectURL(this.files[0]);
+  }
+});
+</script>
+
 <script>
 function generate(){
 document.getElementById('status').innerText=
