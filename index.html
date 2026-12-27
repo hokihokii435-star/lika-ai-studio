@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -17,97 +18,148 @@ textarea{min-height:90px;resize:vertical}
 button,.download{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:#7958dc;color:white;font-weight:bold;margin-top:10px;font-size:15px;text-align:center;text-decoration:none}
 button:disabled{opacity:.5}
 button:active{opacity:.7}
-iframe{width:100%;height:720px;border:0;border-radius:10px;background:#101827;margin-top:12px}
 video{width:100%;margin-top:12px;border-radius:10px;background:#080d18}
 audio{width:100%;margin-top:10px}
 .small{font-size:12px;color:#94a3b8}
 label{display:block;margin-top:12px;color:#cbd5e1}
 #videoImagePreview{display:none;max-width:100%;max-height:240px;object-fit:contain;border-radius:10px;margin-top:10px}
-#videoStatus{padding:10px;border-radius:8px;background:#0d1528;white-space:pre-wrap;overflow-wrap:anywhere}
+#videoStatus,#imageStatus,#voiceStatus{padding:10px;border-radius:8px;background:#0d1528;white-space:pre-wrap;overflow-wrap:anywhere}
 #videoResult{display:none}
 .range-row{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:#cbd5e1;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>✦ LIKA AI STUDIO</h1>
 <p>All In One Creative AI Studio</p>
 <p class="small">AI Video • AI Image • AI Voice • Voice Editor</p>
 </header>
 
+<!-- AI VIDEO -->
 <div class="card">
 <h3>🎬 AI VIDEO GENERATOR</h3>
-<p>Buat video bergerak dari satu gambar dan deskripsi gerakan. Pilih gambar, tulis prompt, lalu tekan GENERATE VIDEO.</p>
+<p>Buat video bergerak dari satu gambar dan deskripsi gerakan.</p>
+
 <label for="videoImage">Pilih gambar (PNG/JPG/WEBP, maksimal 8 MB)</label>
 <input type="file" id="videoImage" accept="image/png,image/jpeg,image/webp">
 <img id="videoImagePreview" alt="Pratinjau gambar">
+
 <label for="videoPrompt">Deskripsi gerakan video</label>
 <textarea id="videoPrompt" placeholder="Contoh: Kamera bergerak perlahan mendekat, rambut dan pakaian tertiup angin, gerakan sinematik yang natural..."></textarea>
-<div class="range-row"><label for="videoDuration">Durasi video</label><span id="durationValue">3.5 detik</span></div>
+
+<div class="range-row">
+<label for="videoDuration">Durasi video</label>
+<span id="durationValue">3.5 detik</span>
+</div>
 <input id="videoDuration" type="range" min="1" max="4.5" step="0.5" value="3.5">
-<div class="range-row"><label for="videoSteps">Kualitas proses (steps)</label><span id="stepsValue">6</span></div>
+
+<div class="range-row">
+<label for="videoSteps">Kualitas proses (steps)</label>
+<span id="stepsValue">6</span>
+</div>
 <input id="videoSteps" type="range" min="1" max="12" step="1" value="6">
+
 <button id="generateVideo" type="button">🎬 GENERATE VIDEO</button>
-<p id="videoStatus" class="small" aria-live="polite">Siap. Pilih gambar dan tulis deskripsi gerakan.</p>
+<p id="videoStatus" class="small">Siap. Pilih gambar dan tulis deskripsi gerakan.</p>
+
 <div id="videoResult">
 <video id="generatedVideo" controls playsinline></video>
 <a id="downloadGeneratedVideo" class="download" href="#" target="_blank" rel="noopener">⬇️ BUKA / UNDUH VIDEO MP4</a>
 </div>
-<p class="small">Generator memakai Wan 2.2 melalui layanan GPU publik. Proses bisa antre atau gagal ketika layanan sedang sibuk. Durasi dibatasi maksimal 4,5 detik.</p>
+
+<p class="small">Generator memakai Wan 2.2 melalui layanan GPU publik. Proses bisa antre atau gagal ketika layanan sedang sibuk. Durasi maksimal 4,5 detik.</p>
 </div>
 
+<!-- AI IMAGE -->
 <div class="card">
 <h3>🖼️ AI IMAGE STUDIO</h3>
-<p>Tulis deskripsi gambar yang ingin dibuat. Gambar akan muncul langsung di aplikasi.</p>
+<p>Buat gambar dari deskripsi teks.</p>
+
 <label for="imagePrompt">Prompt gambar (maksimal 2.048 karakter)</label>
 <textarea id="imagePrompt" maxlength="2048" placeholder="Contoh: A cinematic photorealistic Indonesian mountain village at sunrise, misty mountains, warm golden light, highly detailed..."></textarea>
-<div class="range-row"><label for="imageSteps">Detail gambar</label><span id="imageStepsValue">4</span></div>
+
+<div class="range-row">
+<label for="imageSteps">Detail gambar</label>
+<span id="imageStepsValue">4</span>
+</div>
 <input id="imageSteps" type="range" min="4" max="8" step="1" value="4">
+
 <button id="generateImage" type="button">🖼️ GENERATE IMAGE</button>
-<p id="imageStatus" class="small" aria-live="polite">Siap membuat gambar.</p>
+<p id="imageStatus" class="small">Siap membuat gambar.</p>
+
 <img id="generatedImage" alt="Hasil gambar AI" style="display:none;width:100%;height:auto;border-radius:10px;margin-top:12px">
 <a id="downloadGeneratedImage" class="download" href="#" download="lika-ai-image.jpg" style="display:none">⬇️ UNDUH GAMBAR</a>
-<p class="small">Menggunakan FLUX.1 Schnell melalui Cloudflare Workers AI. Penggunaan mengikuti kuota dan ketentuan akun Cloudflare.</p>
+
+<p class="small">Menggunakan FLUX.1 Schnell melalui Cloudflare Workers AI.</p>
 </div>
 
+<!-- AI VOICE -->
 <div class="card">
-<h3>🎙️ AI VOICE</h3>
-<p>Tulis narasi bahasa Indonesia lalu putar suaranya.</p>
-<textarea id="narasi" placeholder="Tulis naskah narasi di sini..."></textarea>
+<h3>🎙️ AI VOICE STUDIO</h3>
+<p>Ubah teks narasi menjadi suara bahasa Indonesia dan unduh hasilnya sebagai MP3.</p>
+
+<label for="narasi">Teks narasi (maksimal 5.000 karakter)</label>
+<textarea id="narasi" maxlength="5000" placeholder="Tulis naskah narasi di sini..."></textarea>
+
+<label for="voiceType">Pilih karakter suara</label>
+<select id="voiceType">
+<option value="id-ID-GadisNeural">Wanita - Gadis</option>
+<option value="id-ID-ArdiNeural">Pria - Ardi</option>
+</select>
+
 <label for="kecepatan">Kecepatan suara</label>
 <select id="kecepatan">
-<option value="0.8">Lambat</option>
-<option value="1" selected>Normal</option>
-<option value="1.2">Cepat</option>
+<option value="-20">Lambat</option>
+<option value="0" selected>Normal</option>
+<option value="20">Cepat</option>
 </select>
-<button onclick="bicara()">▶ PUTAR SUARA</button>
-<button onclick="speechSynthesis.pause()">⏸ JEDA</button>
-<button onclick="speechSynthesis.resume()">▶ LANJUTKAN</button>
-<button onclick="speechSynthesis.cancel()">⏹ HENTIKAN</button>
+
+<button id="generateVoice" type="button">🎙️ BUAT SUARA MP3</button>
+<p id="voiceStatus" class="small">Siap membuat suara.</p>
+
+<audio id="voiceAudio" controls style="display:none"></audio>
+
+<a id="downloadVoice" class="download" href="#" download="lika-ai-voice.mp3" style="display:none">⬇️ DOWNLOAD MP3</a>
+
+<button id="pauseVoice" type="button">⏸ JEDA</button>
+<button id="resumeVoice" type="button">▶ LANJUTKAN</button>
+<button id="stopVoice" type="button">⏹ HENTIKAN</button>
+
+<p class="small">Suara dibuat melalui APIPedia. Pastikan layanan API dan kuota akun tersedia.</p>
 </div>
 
+<!-- VOICE EDITOR -->
 <div class="card">
 <h3>✂️ VOICE EDITOR</h3>
+
 <label for="video">Pilih Video</label>
 <input type="file" id="video" accept="video/*">
+
 <label for="audio">Pilih Audio Narasi</label>
 <input type="file" id="audio" accept="audio/*">
+
 <div id="preview"></div>
 <audio id="audioPreview" controls></audio>
-<button onclick="putarVideo()">▶ PUTAR VIDEO</button>
-<button onclick="jedaVideo()">⏸ JEDA VIDEO</button>
-<button onclick="putarAudio()">🎙️ PUTAR NARASI</button>
-<button onclick="jedaAudio()">⏸ JEDA NARASI</button>
-<button onclick="putarBersama()">▶ PUTAR VIDEO + NARASI</button>
-<button onclick="jedaBersama()">⏸ JEDA BERSAMA</button>
-<button onclick="hapusVideo()">🗑️ HAPUS VIDEO</button>
-<button onclick="hapusAudio()">🗑️ HAPUS AUDIO</button>
+
+<button id="playVideo" type="button">▶ PUTAR VIDEO</button>
+<button id="pauseVideo" type="button">⏸ JEDA VIDEO</button>
+<button id="playAudio" type="button">🎙️ PUTAR NARASI</button>
+<button id="pauseAudio" type="button">⏸ JEDA NARASI</button>
+<button id="playTogether" type="button">▶ PUTAR VIDEO + NARASI</button>
+<button id="pauseTogether" type="button">⏸ JEDA BERSAMA</button>
+<button id="deleteVideo" type="button">🗑️ HAPUS VIDEO</button>
+<button id="deleteAudio" type="button">🗑️ HAPUS AUDIO</button>
+
 <p class="small">Pilih video dan audio dari HP untuk memutarnya bersamaan. Fitur ini belum menggabungkan keduanya menjadi satu file MP4.</p>
 </div>
 
 <script>
 const WORKER_URL = "https://lika-ai-video.hokihokii435.workers.dev";
 
+/* =========================
+   AI VIDEO
+========================= */
 const imageInput = document.getElementById("videoImage");
 const imagePreview = document.getElementById("videoImagePreview");
 const promptInput = document.getElementById("videoPrompt");
@@ -118,6 +170,7 @@ const videoStatus = document.getElementById("videoStatus");
 const resultBox = document.getElementById("videoResult");
 const generatedVideo = document.getElementById("generatedVideo");
 const downloadGeneratedVideo = document.getElementById("downloadGeneratedVideo");
+
 let selectedImage = null;
 
 function setVideoStatus(message){
@@ -138,7 +191,7 @@ imageInput.addEventListener("change", () => {
   }
 
   if (file.size > 8 * 1024 * 1024) {
-    setVideoStatus("Ukuran gambar melebihi 8 MB. Pilih gambar yang lebih kecil.");
+    setVideoStatus("Ukuran gambar melebihi 8 MB.");
     imageInput.value = "";
     return;
   }
@@ -146,7 +199,7 @@ imageInput.addEventListener("change", () => {
   selectedImage = file;
   imagePreview.src = URL.createObjectURL(file);
   imagePreview.style.display = "block";
-  setVideoStatus("Gambar siap. Tulis deskripsi gerakan lalu tekan GENERATE VIDEO.");
+  setVideoStatus("Gambar siap. Tulis deskripsi gerakan.");
 });
 
 durationInput.addEventListener("input", () => {
@@ -175,14 +228,14 @@ generateButton.addEventListener("click", async () => {
   generatedVideo.removeAttribute("src");
   generatedVideo.load();
 
-  setVideoStatus("Mengunggah gambar dan mengirim permintaan ke GPU. Mohon tunggu; proses pertama bisa memerlukan beberapa menit.");
+  setVideoStatus("Mengunggah gambar dan mengirim permintaan ke GPU. Mohon tunggu.");
 
   const messages = [
     "Mengunggah gambar...",
     "Menunggu antrean GPU...",
     "Menjalankan model Wan 2.2...",
     "Menyusun frame video...",
-    "Hampir selesai, mohon tetap tunggu..."
+    "Hampir selesai, mohon tunggu..."
   ];
 
   let messageIndex = 0;
@@ -207,15 +260,10 @@ generateButton.addEventListener("click", async () => {
 
     if (!response.ok || !response.body) {
       let message = response.status + " " + response.statusText;
-
       try {
         const body = await response.clone().json();
         if (body && body.error) message = body.error;
-      } catch (_) {
-        const raw = await response.text().catch(() => "");
-        if (raw) message = raw;
-      }
-
+      } catch (_) {}
       throw new Error(message);
     }
 
@@ -226,11 +274,7 @@ generateButton.addEventListener("click", async () => {
     setVideoStatus("Berhasil! Video AI sudah selesai dibuat.");
 
   } catch (error) {
-    setVideoStatus(
-      "Gagal membuat video: " +
-      (error && error.message ? error.message : String(error)) +
-      "\nCoba lagi nanti. Layanan GPU gratis bisa sedang tidur, antre, atau mencapai batas waktu."
-    );
+    setVideoStatus("Gagal membuat video: " + (error.message || String(error)));
   } finally {
     clearInterval(messageTimer);
     generateButton.disabled = false;
@@ -258,29 +302,19 @@ async function consumeVideoEvents(stream) {
       const dataLines = [];
 
       for (const line of raw.split("\n")) {
-        if (line.startsWith("event:")) {
-          eventName = line.slice(6).trim();
-        } else if (line.startsWith("data:")) {
-          dataLines.push(line.slice(5).trim());
-        }
+        if (line.startsWith("event:")) eventName = line.slice(6).trim();
+        else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
       }
 
       if (!dataLines.length) continue;
-
       const data = dataLines.join("\n");
 
       if (eventName === "error") {
-        let message = data;
-        try {
-          const parsed = JSON.parse(data);
-          if (typeof parsed === "string") message = parsed;
-        } catch (_) {}
-        throw new Error(message || "Layanan AI mengembalikan error.");
+        throw new Error(data || "Layanan AI mengembalikan error.");
       }
 
       if (eventName === "complete") {
         let payload;
-
         try {
           payload = JSON.parse(data);
         } catch (_) {
@@ -302,21 +336,24 @@ async function consumeVideoEvents(stream) {
           }
         }
 
-        throw new Error("Video selesai diproses, tetapi alamat file tidak ditemukan.");
+        throw new Error("Alamat file video tidak ditemukan.");
       }
     }
   }
 
-  throw new Error("Koneksi terputus sebelum video selesai. Coba lagi dengan durasi lebih pendek.");
+  throw new Error("Koneksi terputus sebelum video selesai.");
 }
 
-// AI IMAGE
+/* =========================
+   AI IMAGE
+========================= */
 const imagePromptInput = document.getElementById("imagePrompt");
 const imageStepsInput = document.getElementById("imageSteps");
 const imageGenerateButton = document.getElementById("generateImage");
 const imageStatus = document.getElementById("imageStatus");
 const generatedImage = document.getElementById("generatedImage");
 const downloadGeneratedImage = document.getElementById("downloadGeneratedImage");
+
 let generatedImageUrl = null;
 
 imageStepsInput.addEventListener("input", () => {
@@ -331,14 +368,9 @@ imageGenerateButton.addEventListener("click", async () => {
     return;
   }
 
-  if (prompt.length > 2048) {
-    imageStatus.textContent = "Prompt maksimal 2.048 karakter.";
-    return;
-  }
-
   imageGenerateButton.disabled = true;
   imageGenerateButton.textContent = "⏳ SEDANG MEMBUAT GAMBAR...";
-  imageStatus.textContent = "Mengirim prompt ke FLUX.1 Schnell. Mohon tunggu...";
+  imageStatus.textContent = "Mengirim prompt ke FLUX.1 Schnell...";
   generatedImage.style.display = "none";
   downloadGeneratedImage.style.display = "none";
 
@@ -354,15 +386,10 @@ imageGenerateButton.addEventListener("click", async () => {
 
     if (!response.ok) {
       let message = response.status + " " + response.statusText;
-
       try {
         const body = await response.clone().json();
         if (body && body.error) message = body.error;
-      } catch (_) {
-        const raw = await response.text().catch(() => "");
-        if (raw) message = raw;
-      }
-
+      } catch (_) {}
       throw new Error(message);
     }
 
@@ -382,35 +409,105 @@ imageGenerateButton.addEventListener("click", async () => {
     imageStatus.textContent = "Berhasil! Gambar AI sudah dibuat.";
 
   } catch (error) {
-    imageStatus.textContent =
-      "Gagal membuat gambar: " +
-      (error && error.message ? error.message : String(error)) +
-      ". Periksa binding AI Cloudflare atau kuota Workers AI, lalu coba lagi.";
-
+    imageStatus.textContent = "Gagal membuat gambar: " + (error.message || String(error));
   } finally {
     imageGenerateButton.disabled = false;
     imageGenerateButton.textContent = "🖼️ GENERATE IMAGE";
   }
 });
 
-// AI VOICE
-function bicara(){
-  const t = document.getElementById("narasi").value.trim();
+/* =========================
+   AI VOICE - APIPEDIA
+========================= */
+const voiceButton = document.getElementById("generateVoice");
+const voiceStatus = document.getElementById("voiceStatus");
+const voiceAudio = document.getElementById("voiceAudio");
+const downloadVoice = document.getElementById("downloadVoice");
 
-  if (!t) {
-    alert("Tulis narasi terlebih dahulu!");
+let voiceObjectURL = null;
+
+voiceButton.addEventListener("click", async () => {
+  const text = document.getElementById("narasi").value.trim();
+  const voice = document.getElementById("voiceType").value;
+  const rate = Number(document.getElementById("kecepatan").value);
+
+  if (!text) {
+    voiceStatus.textContent = "Tulis narasi terlebih dahulu.";
     return;
   }
 
-  speechSynthesis.cancel();
+  voiceButton.disabled = true;
+  voiceButton.textContent = "⏳ MEMBUAT SUARA...";
+  voiceStatus.textContent = "Menghubungi layanan AI Voice. Mohon tunggu...";
+  downloadVoice.style.display = "none";
+  voiceAudio.style.display = "none";
 
-  const u = new SpeechSynthesisUtterance(t);
-  u.lang = "id-ID";
-  u.rate = Number(document.getElementById("kecepatan").value);
-  speechSynthesis.speak(u);
-}
+  try {
+    const response = await fetch(WORKER_URL + "/tts", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        text,
+        voice,
+        rate,
+        pitch: 0,
+        volume: 0,
+        bitrate: 96,
+        server: 1
+      })
+    });
 
-// VOICE EDITOR
+    if (!response.ok) {
+      let message = "HTTP " + response.status;
+      try {
+        const data = await response.json();
+        if (data.error) message = data.error;
+        if (data.detail) message += " " + data.detail;
+      } catch (_) {}
+      throw new Error(message);
+    }
+
+    const blob = await response.blob();
+
+    if (!blob.type.includes("audio")) {
+      throw new Error("Server tidak mengirim file audio MP3.");
+    }
+
+    if (voiceObjectURL) URL.revokeObjectURL(voiceObjectURL);
+
+    voiceObjectURL = URL.createObjectURL(blob);
+    voiceAudio.src = voiceObjectURL;
+    voiceAudio.style.display = "block";
+
+    downloadVoice.href = voiceObjectURL;
+    downloadVoice.style.display = "block";
+
+    voiceStatus.textContent = "Berhasil! Suara MP3 siap diputar dan diunduh.";
+
+  } catch (error) {
+    voiceStatus.textContent = "Gagal membuat suara: " + (error.message || String(error));
+  } finally {
+    voiceButton.disabled = false;
+    voiceButton.textContent = "🎙️ BUAT SUARA MP3";
+  }
+});
+
+document.getElementById("pauseVoice").addEventListener("click", () => {
+  voiceAudio.pause();
+});
+
+document.getElementById("resumeVoice").addEventListener("click", () => {
+  if (voiceAudio.src) voiceAudio.play();
+});
+
+document.getElementById("stopVoice").addEventListener("click", () => {
+  voiceAudio.pause();
+  voiceAudio.currentTime = 0;
+});
+
+/* =========================
+   VOICE EDITOR
+========================= */
 const videoInput = document.getElementById("video");
 const audioInput = document.getElementById("audio");
 const preview = document.getElementById("preview");
@@ -422,27 +519,27 @@ let audioURL = null;
 videoInput.addEventListener("change", function(){
   if (videoURL) URL.revokeObjectURL(videoURL);
 
-  const f = this.files[0];
-  if (!f) return;
+  const file = this.files[0];
+  if (!file) return;
 
-  videoURL = URL.createObjectURL(f);
+  videoURL = URL.createObjectURL(file);
 
-  const v = document.createElement("video");
-  v.id = "videoPreview";
-  v.controls = true;
-  v.playsInline = true;
-  v.src = videoURL;
+  const video = document.createElement("video");
+  video.id = "videoPreview";
+  video.controls = true;
+  video.playsInline = true;
+  video.src = videoURL;
 
-  preview.replaceChildren(v);
+  preview.replaceChildren(video);
 });
 
 audioInput.addEventListener("change", function(){
   if (audioURL) URL.revokeObjectURL(audioURL);
 
-  const f = this.files[0];
-  if (!f) return;
+  const file = this.files[0];
+  if (!file) return;
 
-  audioURL = URL.createObjectURL(f);
+  audioURL = URL.createObjectURL(file);
   audioPreview.src = audioURL;
 });
 
@@ -450,30 +547,30 @@ function getVideo(){
   return document.getElementById("videoPreview");
 }
 
-function putarVideo(){
-  const v = getVideo();
-  if (v) v.play();
+document.getElementById("playVideo").addEventListener("click", () => {
+  const video = getVideo();
+  if (video) video.play();
   else alert("Pilih video terlebih dahulu!");
-}
+});
 
-function jedaVideo(){
-  const v = getVideo();
-  if (v) v.pause();
-}
+document.getElementById("pauseVideo").addEventListener("click", () => {
+  const video = getVideo();
+  if (video) video.pause();
+});
 
-function putarAudio(){
+document.getElementById("playAudio").addEventListener("click", () => {
   if (audioPreview.src) audioPreview.play();
   else alert("Pilih audio terlebih dahulu!");
-}
+});
 
-function jedaAudio(){
+document.getElementById("pauseAudio").addEventListener("click", () => {
   audioPreview.pause();
-}
+});
 
-function putarBersama(){
-  const v = getVideo();
+document.getElementById("playTogether").addEventListener("click", () => {
+  const video = getVideo();
 
-  if (!v) {
+  if (!video) {
     alert("Pilih video terlebih dahulu!");
     return;
   }
@@ -483,34 +580,34 @@ function putarBersama(){
     return;
   }
 
-  v.pause();
+  video.pause();
   audioPreview.pause();
-  v.currentTime = 0;
+  video.currentTime = 0;
   audioPreview.currentTime = 0;
 
-  Promise.all([v.play(), audioPreview.play()]).catch(() => {
+  Promise.all([video.play(), audioPreview.play()]).catch(() => {
     alert("Tidak dapat memutar. Coba tekan tombol putar lagi.");
   });
-}
+});
 
-function jedaBersama(){
-  const v = getVideo();
-  if (v) v.pause();
+document.getElementById("pauseTogether").addEventListener("click", () => {
+  const video = getVideo();
+  if (video) video.pause();
   audioPreview.pause();
-}
+});
 
-function hapusVideo(){
-  const v = getVideo();
-  if (v) v.pause();
+document.getElementById("deleteVideo").addEventListener("click", () => {
+  const video = getVideo();
+  if (video) video.pause();
 
   preview.replaceChildren();
   videoInput.value = "";
 
   if (videoURL) URL.revokeObjectURL(videoURL);
   videoURL = null;
-}
+});
 
-function hapusAudio(){
+document.getElementById("deleteAudio").addEventListener("click", () => {
   audioPreview.pause();
   audioPreview.removeAttribute("src");
   audioPreview.load();
@@ -518,7 +615,7 @@ function hapusAudio(){
 
   if (audioURL) URL.revokeObjectURL(audioURL);
   audioURL = null;
-}
+});
 </script>
 </body>
 </html>
