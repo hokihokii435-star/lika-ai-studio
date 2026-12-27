@@ -45,6 +45,7 @@ BUAT VIDEO AI
 <h3>✂️ Video Editor</h3>
 <input type="file" id="video" accept="video/*">
 <div id="preview"></div>
+<button onclick="unduhVideo()">UNDUH VIDEO</button>
 </div>
 <script>
 function generate(){
@@ -66,6 +67,17 @@ v.src=URL.createObjectURL(f);
 document.getElementById('preview').replaceChildren(v);
 }
 };
+function unduhVideo(){
+let v=document.querySelector('#preview video');
+if(!v){
+alert('Pilih video terlebih dahulu!');
+return;
+}
+let a=document.createElement('a');
+a.href=v.src;
+a.download='video-lika.mp4';
+a.click();
+}
 </script>
 </body>
 </html>
