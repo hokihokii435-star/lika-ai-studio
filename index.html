@@ -88,6 +88,26 @@ document.getElementById('audio').addEventListener('change', function(){
 </script>
 
 <script>
+function putarBersama(){
+  let v=document.querySelector('#preview video');
+  let a=document.getElementById('audioPreview');
+
+  if(!v || !v.src){
+    alert('Pilih video terlebih dahulu');
+    return;
+  }
+
+  v.currentTime=0;
+  a.currentTime=0;
+
+  v.play();
+  if(a.src) a.play();
+}
+
+function jedaBersama(){
+  document.querySelector('#preview video')?.pause();
+  document.getElementById('audioPreview').pause();
+}
 function generate(){
 document.getElementById('status').innerText=
 "Generator AI belum tersambung ke server. Prompt kamu siap digunakan.";
