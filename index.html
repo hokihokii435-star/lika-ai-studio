@@ -7,55 +7,93 @@
 <title>Lika AI Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif;padding:18px}
-header{text-align:center;padding:20px}
-h1{color:#a78bfa}
-p{color:#cbd5e1}
-.card{background:#182238;padding:17px;border-radius:15px;margin:12px 0}
-button{width:100%;padding:13px;border:0;border-radius:10px;background:#7958dc;color:white;font-weight:bold;margin-top:10px}
-textarea,input,select{
-width:100%;
-box-sizing:border-box;
-display:block;
-padding:12px;
-border-radius:9px;
-border:1px solid #46516a;
-background:#0d1528;
-color:white;
-margin-top:8px;
+body{
+ margin:0;padding:14px;background:#0b1020;
+ color:white;font-family:Arial,sans-serif
 }
-video,img{max-width:100%;margin-top:12px;border-radius:10px}
+header{text-align:center;padding:18px}
+h1{color:#a78bfa;margin-bottom:5px}
+p{color:#cbd5e1;line-height:1.5}
+.card{
+ background:#182238;padding:16px;
+ border-radius:15px;margin:14px 0;
+ border:1px solid #303d58
+}
+h3{margin-top:0;color:#c4b5fd}
+textarea,input,select{
+ width:100%;display:block;padding:12px;
+ border-radius:9px;border:1px solid #46516a;
+ background:#0d1528;color:white;margin-top:8px;
+ font-size:15px
+}
+textarea{min-height:90px;resize:vertical}
+button{
+ width:100%;padding:13px;border:0;
+ border-radius:10px;background:#7958dc;
+ color:white;font-weight:bold;margin-top:10px;
+ font-size:15px
+}
+button:active{opacity:.7}
+iframe{
+ width:100%;height:720px;border:0;
+ border-radius:10px;background:#101827;
+ margin-top:12px
+}
+video{width:100%;margin-top:12px;border-radius:10px}
+audio{width:100%;margin-top:10px}
+.small{font-size:12px;color:#94a3b8}
 </style>
 </head>
 <body>
+
 <header>
 <h1>✦ LIKA AI STUDIO</h1>
 <p>All In One Creative AI Studio</p>
+<p class="small">AI Video • AI Image • AI Voice • Voice Editor</p>
 </header>
+
 <div class="card">
-<h3>🎬 AI Video Generator</h3>
-<textarea id="prompt" placeholder="Deskripsikan video yang ingin dibuat..."></textarea>
-<input type="file" id="gambar" accept="image/*">
-<button onclick="window.open('https://huggingface.co/spaces/qu33fy/Dream-wan2-2-faster-Pro','_blank')">
-BUAT VIDEO AI
-</button>
-<p id="status">Siap digunakan</p>
+<h3>🎬 AI VIDEO GENERATOR</h3>
+<p>Buat video AI dari gambar dan prompt langsung di bawah ini.</p>
+<iframe
+ src="https://qu33fy-dream-wan2-2-faster-pro.hf.space"
+ allow="fullscreen"
+ title="AI Video Generator">
+</iframe>
+<p class="small">Jika layanan sedang sibuk atau kuota habis, coba lagi nanti.</p>
 </div>
+
 <div class="card">
-<h3>🖼️ AI Image Studio</h3>
-<textarea placeholder="Tulis prompt gambar..."></textarea>
-<button onclick="alert('Generator gambar akan dihubungkan ke server AI.')">BUAT GAMBAR</button>
+<h3>🖼️ AI IMAGE STUDIO</h3>
+<p>Buat gambar AI dari deskripsi teks.</p>
+<iframe
+ src="https://radames-real-time-text-to-image-sdxl-lightning.hf.space"
+ allow="fullscreen"
+ title="AI Image Generator">
+</iframe>
+<p class="small">Generator gambar memakai layanan Hugging Face.</p>
 </div>
+
 <div class="card">
-<h3>🎙️ AI Voice</h3>
+<h3>🎙️ AI VOICE</h3>
+<p>Tulis narasi bahasa Indonesia lalu putar suaranya.</p>
 <textarea id="narasi" placeholder="Tulis naskah narasi di sini..."></textarea>
+
+<label>Kecepatan suara</label>
+<select id="kecepatan">
+<option value="0.8">Lambat</option>
+<option value="1" selected>Normal</option>
+<option value="1.2">Cepat</option>
+</select>
+
 <button onclick="bicara()">▶ PUTAR SUARA</button>
 <button onclick="speechSynthesis.pause()">⏸ JEDA</button>
+<button onclick="speechSynthesis.resume()">▶ LANJUTKAN</button>
 <button onclick="speechSynthesis.cancel()">⏹ HENTIKAN</button>
 </div>
-<div class="card">
 
-<h3>✂️ Video Editor</h3>
+<div class="card">
+<h3>✂️ VOICE EDITOR</h3>
 
 <label>Pilih Video</label>
 <input type="file" id="video" accept="video/*">
@@ -63,91 +101,125 @@ BUAT VIDEO AI
 <label>Pilih Audio Narasi</label>
 <input type="file" id="audio" accept="audio/*">
 
-<button onclick="document.querySelector('#preview video')?.play()">▶ PUTAR VIDEO</button>
-
-<button onclick="document.querySelector('#preview video')?.pause()">⏸ JEDA VIDEO</button>
-
-<button onclick="document.getElementById('preview').replaceChildren()">🗑️ HAPUS VIDEO</button>
-
 <div id="preview"></div>
-<audio id="audioPreview" controls style="width:100%;margin-top:10px"></audio>
+<audio id="audioPreview" controls></audio>
 
-<button onclick="document.getElementById('audioPreview').play()">▶ PUTAR NARASI</button>
-<button onclick="document.getElementById('audioPreview').pause()">⏸ JEDA NARASI</button>
+<button onclick="putarVideo()">▶ PUTAR VIDEO</button>
+<button onclick="jedaVideo()">⏸ JEDA VIDEO</button>
+<button onclick="putarAudio()">🎙️ PUTAR NARASI</button>
+<button onclick="jedaAudio()">⏸ JEDA NARASI</button>
 <button onclick="putarBersama()">▶ PUTAR VIDEO + NARASI</button>
 <button onclick="jedaBersama()">⏸ JEDA BERSAMA</button>
+<button onclick="hapusVideo()">🗑️ HAPUS VIDEO</button>
+<button onclick="hapusAudio()">🗑️ HAPUS AUDIO</button>
+
+<p class="small">
+Pilih video dan audio dari HP untuk memutarnya bersamaan.
+Fitur ini belum menggabungkan keduanya menjadi satu file MP4.
+</p>
 </div>
 
 <script>
-document.getElementById('audio').addEventListener('change', function(){
-  if(this.files[0]){
-    document.getElementById('audioPreview').src =
-    URL.createObjectURL(this.files[0]);
-  }
-});
-</script>
+const videoInput=document.getElementById('video');
+const audioInput=document.getElementById('audio');
+const preview=document.getElementById('preview');
+const audioPreview=document.getElementById('audioPreview');
 
-<script>
-function putarBersama(){
-  let v=document.querySelector('#preview video');
-  let a=document.getElementById('audioPreview');
+let videoURL=null;
+let audioURL=null;
 
-  if(!v){
-    alert('Pilih video terlebih dahulu!');
-    return;
-  }
-
-  if(!a.src){
-    alert('Pilih audio narasi terlebih dahulu!');
-    return;
-  }
-
-  v.pause();
-  a.pause();
-  v.currentTime=0;
-  a.currentTime=0;
-
-  Promise.all([v.play(),a.play()]).catch(()=>{
-    alert('Gagal memutar video dan audio.');
-  });
-}
-
-function jedaBersama(){
-  let v=document.querySelector('#preview video');
-  let a=document.getElementById('audioPreview');
-  if(v) v.pause();
-  a.pause();
-}
-function generate(){
-document.getElementById('status').innerText=
-"Generator AI belum tersambung ke server. Prompt kamu siap digunakan.";
-}
 function bicara(){
-let t=document.getElementById('narasi').value;
-let u=new SpeechSynthesisUtterance(t);
-u.lang='id-ID';
-speechSynthesis.speak(u);
+ const t=document.getElementById('narasi').value.trim();
+ if(!t){
+  alert('Tulis narasi terlebih dahulu!');
+  return;
+ }
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);
+ u.lang='id-ID';
+ u.rate=Number(document.getElementById('kecepatan').value);
+ speechSynthesis.speak(u);
 }
-document.getElementById('video').onchange=function(){
-let f=this.files[0];
-if(f){
-let v=document.createElement('video');
-v.controls=true;
-v.src=URL.createObjectURL(f);
-document.getElementById('preview').replaceChildren(v);
+
+videoInput.addEventListener('change',function(){
+ if(videoURL) URL.revokeObjectURL(videoURL);
+ const f=this.files[0];
+ if(!f)return;
+ videoURL=URL.createObjectURL(f);
+ const v=document.createElement('video');
+ v.id='videoPreview';
+ v.controls=true;
+ v.playsInline=true;
+ v.src=videoURL;
+ preview.replaceChildren(v);
+});
+
+audioInput.addEventListener('change',function(){
+ if(audioURL) URL.revokeObjectURL(audioURL);
+ const f=this.files[0];
+ if(!f)return;
+ audioURL=URL.createObjectURL(f);
+ audioPreview.src=audioURL;
+});
+
+function getVideo(){
+ return document.getElementById('videoPreview');
 }
-};
-function unduhVideo(){
-let v=document.querySelector('#preview video');
-if(!v){
-alert('Pilih video terlebih dahulu!');
-return;
+function putarVideo(){
+ const v=getVideo();
+ if(v)v.play();
+ else alert('Pilih video terlebih dahulu!');
 }
-let a=document.createElement('a');
-a.href=v.src;
-a.download='video-lika.mp4';
-a.click();
+function jedaVideo(){
+ const v=getVideo();
+ if(v)v.pause();
+}
+function putarAudio(){
+ if(audioPreview.src)audioPreview.play();
+ else alert('Pilih audio terlebih dahulu!');
+}
+function jedaAudio(){
+ audioPreview.pause();
+}
+function putarBersama(){
+ const v=getVideo();
+ if(!v){
+  alert('Pilih video terlebih dahulu!');
+  return;
+ }
+ if(!audioPreview.src){
+  alert('Pilih audio narasi terlebih dahulu!');
+  return;
+ }
+ v.pause();
+ audioPreview.pause();
+ v.currentTime=0;
+ audioPreview.currentTime=0;
+ Promise.all([v.play(),audioPreview.play()])
+ .catch(()=>alert('Tidak dapat memutar. Coba tekan tombol putar lagi.'));
+}
+function jedaBersama(){
+ const v=getVideo();
+ if(v)v.pause();
+ audioPreview.pause();
+}
+function hapusVideo(){
+ const v=getVideo();
+ if(v)v.pause();
+ preview.replaceChildren();
+ videoInput.value='';
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=null;
+}
+function hapusAudio(){
+ audioPreview.pause();
+ audioPreview.removeAttribute('src');
+ audioPreview.load();
+ audioInput.value='';
+ if(audioURL)URL.revokeObjectURL(audioURL);
+ audioURL=null;
 }
 </script>
+
 </body>
 </html>
