@@ -92,21 +92,31 @@ function putarBersama(){
   let v=document.querySelector('#preview video');
   let a=document.getElementById('audioPreview');
 
-  if(!v || !v.src){
-    alert('Pilih video terlebih dahulu');
+  if(!v){
+    alert('Pilih video terlebih dahulu!');
     return;
   }
 
+  if(!a.src){
+    alert('Pilih audio narasi terlebih dahulu!');
+    return;
+  }
+
+  v.pause();
+  a.pause();
   v.currentTime=0;
   a.currentTime=0;
 
-  v.play();
-  if(a.src) a.play();
+  Promise.all([v.play(),a.play()]).catch(()=>{
+    alert('Gagal memutar video dan audio.');
+  });
 }
 
 function jedaBersama(){
-  document.querySelector('#preview video')?.pause();
-  document.getElementById('audioPreview').pause();
+  let v=document.querySelector('#preview video');
+  let a=document.getElementById('audioPreview');
+  if(v) v.pause();
+  a.pause();
 }
 function generate(){
 document.getElementById('status').innerText=
