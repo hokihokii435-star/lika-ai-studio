@@ -273,7 +273,11 @@ document.getElementById("likaChatVideo").addEventListener("click", async () => {
     document.getElementById("videoResult").scrollIntoView({ behavior: "smooth", block: "start" });
     likaChatStatus.textContent = "Video berhasil dibuat.";
   } catch (error) {
-    likaChatStatus.textContent = "Gagal membuat video: " + (error.message || String(error));
+    const detail = error && typeof error.message === "string" ? error.message.trim() : String(error);
+    likaChatStatus.textContent = "Gagal membuat video: " +
+      (!detail || detail === "null" || detail === "undefined"
+        ? "Server generator video mengirim error tanpa keterangan. Periksa log Worker dan Hugging Face."
+        : detail);
   } finally {
     button.disabled = false;
     button.textContent = "🎬 GENERATE VIDEO DARI PROMPT TERAKHIR";
