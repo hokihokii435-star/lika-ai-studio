@@ -262,9 +262,13 @@ document.getElementById("likaChatVideo").addEventListener("click", async () => {
   button.textContent = "⏳ MEMBUAT VIDEO...";
   likaChatStatus.textContent = "Membuat gambar awal otomatis, lalu mengirimnya ke generator video. Klip maksimal 4,5 detik.";
   try {
+    const hfToken = getHfAccessToken();
     const response = await fetch(WORKER_URL + "/assistant/video", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(hfToken ? { "X-HF-Token": hfToken } : {})
+      },
       body: JSON.stringify({ prompt: lastUser.content })
     });
     if (!response.ok || !response.body) {
@@ -304,6 +308,36 @@ document.getElementById("likaChatVideo").addEventListener("click", async () => {
 /* =========================
    AI VIDEO
 ========================= */
+const hfAccessTokenInput = document.getElementById("hfAccessToken");
+const hfTokenStatus = document.getElementById("hfTokenStatus");
+function getHfAccessToken() {
+  return (hfAccessTokenInput?.value || "").trim();
+}
+try {
+  const savedHfToken = localStorage.getItem("lika_hf_token") || "";
+  if (hfAccessTokenInput && savedHfToken) {
+    hfAccessTokenInput.value = savedHfToken;
+    if (hfTokenStatus) hfTokenStatus.textContent = "Token akun gratis tersimpan di perangkat ini.";
+  }
+} catch (_) {}
+document.getElementById("saveHFToken")?.addEventListener("click", () => {
+  const token = getHfAccessToken();
+  if (!token.startsWith("hf_")) {
+    if (hfTokenStatus) hfTokenStatus.textContent = "Masukkan token Hugging Face yang diawali hf_.";
+    return;
+  }
+  try {
+    localStorage.setItem("lika_hf_token", token);
+    if (hfTokenStatus) hfTokenStatus.textContent = "Token tersimpan di perangkat ini. LIKA akan menggunakannya untuk antrean GPU.";
+  } catch (_) {
+    if (hfTokenStatus) hfTokenStatus.textContent = "Penyimpanan lokal tidak tersedia di browser ini.";
+  }
+});
+document.getElementById("clearHFToken")?.addEventListener("click", () => {
+  try { localStorage.removeItem("lika_hf_token"); } catch (_) {}
+  if (hfAccessTokenInput) hfAccessTokenInput.value = "";
+  if (hfTokenStatus) hfTokenStatus.textContent = "Token lokal telah dihapus dari perangkat ini.";
+});
 const imageInput = document.getElementById("videoImage");
 const imagePreview = document.getElementById("videoImagePreview");
 const promptInput = document.getElementById("videoPrompt");
@@ -397,8 +431,10 @@ generateButton.addEventListener("click", async () => {
       steps: Number(stepsInput.value)
     }));
 
+    const hfToken = getHfAccessToken();
     const response = await fetch(WORKER_URL + "/generate", {
       method: "POST",
+      headers: hfToken ? { "X-HF-Token": hfToken } : {},
       body: form
     });
 
