@@ -482,8 +482,15 @@ async function consumeVideoEvents(stream) {
           throw new Error("Hasil dari server tidak dapat dibaca.");
         }
 
-        // The new Space returns [video_component, downloadable_file, seed]. Prefer the downloadable file output.
-        const first = Array.isArray(payload) ? (payload[1] ?? payload[0]) : null;
+        // Space profiles may return [video, seed] or [video, downloadable_file, seed].
+        // Select the actual file payload rather than assuming a fixed output index.
+        const first = Array.isArray(payload)
+          ? payload.find(item =>
+              typeof item === "string" ||
+              (item && typeof item === "object" &&
+                (typeof item.url === "string" || typeof item.path === "string"))
+            )
+          : null;
 
         if (typeof first === "string") {
           return first.startsWith("http")
