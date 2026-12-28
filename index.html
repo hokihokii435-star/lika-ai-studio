@@ -326,13 +326,13 @@ async function consumeVideoEvents(stream) {
         if (typeof first === "string") {
           return first.startsWith("http")
             ? first
-            : "https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space/gradio_api/file=" + first;
+            : "https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space/gradio_api/file=" + first;
         }
 
         if (first && typeof first === "object") {
           if (first.url) return first.url;
           if (first.path) {
-            return "https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space/gradio_api/file=" + first.path;
+            return "https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space/gradio_api/file=" + first.path;
           }
         }
 
