@@ -46,6 +46,7 @@ label{display:block;margin-top:12px;color:#cbd5e1}
 <label for="likaChatInput">Pesan kamu</label>
 <textarea id="likaChatInput" maxlength="3000" placeholder="Contoh: Buat konsep animasi pendakian gunung 3 bagian..."></textarea>
 <button id="likaChatSend" type="button">KIRIM PESAN</button>
+<button id="likaChatVideo" type="button">🎬 GENERATE VIDEO DARI PROMPT TERAKHIR</button>
 <p id="likaChatStatus" class="small">Asisten menggunakan kuota gratis Cloudflare AI. Ada batas pemakaian harian.</p>
 </div>
 
@@ -231,6 +232,51 @@ likaChatInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     likaChatSend.click();
+  }
+});
+
+document.getElementById("likaChatVideo").addEventListener("click", async () => {
+  const lastUser = [...likaChatHistory].reverse().find(item => item.role === "user");
+  if (!lastUser) {
+    likaChatStatus.textContent = "Kirim prompt video terlebih dahulu.";
+    return;
+  }
+
+  const button = document.getElementById("likaChatVideo");
+  button.disabled = true;
+  button.textContent = "⏳ MEMBUAT VIDEO...";
+  likaChatStatus.textContent = "Membuat gambar awal otomatis, lalu mengirimnya ke generator video. Klip maksimal 4,5 detik.";
+  try {
+    const response = await fetch(WORKER_URL + "/assistant/video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: lastUser.content })
+    });
+    if (!response.ok || !response.body) {
+      let detail = "HTTP " + response.status;
+      try { const data = await response.clone().json(); if (data.error) detail = data.error; } catch (_) {}
+      throw new Error(detail);
+    }
+    const sourceVideoUrl = await consumeVideoEvents(response.body);
+    const fileResponse = await fetch(WORKER_URL + "/video?url=" + encodeURIComponent(sourceVideoUrl));
+    if (!fileResponse.ok) throw new Error("Gagal mengambil video: HTTP " + fileResponse.status);
+    const blob = await fileResponse.blob();
+    if (!blob.size || !blob.type.includes("video")) throw new Error("File video tidak valid.");
+    if (window.likaGeneratedVideoUrl) URL.revokeObjectURL(window.likaGeneratedVideoUrl);
+    window.likaGeneratedVideoUrl = URL.createObjectURL(blob);
+    generatedVideo.src = window.likaGeneratedVideoUrl;
+    downloadGeneratedVideo.href = window.likaGeneratedVideoUrl;
+    downloadGeneratedVideo.setAttribute("download", "lika-assistant-video.mp4");
+    generatedVideo.load();
+    resultBox.style.display = "block";
+    document.getElementById("videoStatus").textContent = "Berhasil! Klip video siap diputar dan diunduh.";
+    document.getElementById("videoResult").scrollIntoView({ behavior: "smooth", block: "start" });
+    likaChatStatus.textContent = "Video berhasil dibuat.";
+  } catch (error) {
+    likaChatStatus.textContent = "Gagal membuat video: " + (error.message || String(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = "🎬 GENERATE VIDEO DARI PROMPT TERAKHIR";
   }
 });
 
