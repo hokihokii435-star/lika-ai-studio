@@ -269,10 +269,27 @@ generateButton.addEventListener("click", async () => {
 
     const sourceVideoUrl = await consumeVideoEvents(response.body);
     const encodedVideoUrl = encodeURIComponent(sourceVideoUrl);
-    generatedVideo.src = WORKER_URL + "/video?url=" + encodedVideoUrl;
-    downloadGeneratedVideo.href = WORKER_URL + "/download?url=" + encodedVideoUrl;
+    setVideoStatus("Mengunduh hasil video untuk diputar...");
+    const fileResponse = await fetch(WORKER_URL + "/video?url=" + encodedVideoUrl);
+    if (!fileResponse.ok) {
+      let detail = "HTTP " + fileResponse.status;
+      try {
+        const errorBody = await fileResponse.clone().json();
+        if (errorBody.error) detail = errorBody.error;
+      } catch (_) {}
+      throw new Error("Gagal mengambil file video: " + detail);
+    }
+    const videoBlob = await fileResponse.blob();
+    if (!videoBlob.size || !videoBlob.type.includes("video")) {
+      throw new Error("File video yang diterima tidak valid.");
+    }
+    if (window.likaGeneratedVideoUrl) URL.revokeObjectURL(window.likaGeneratedVideoUrl);
+    window.likaGeneratedVideoUrl = URL.createObjectURL(videoBlob);
+    generatedVideo.src = window.likaGeneratedVideoUrl;
+    downloadGeneratedVideo.href = window.likaGeneratedVideoUrl;
     downloadGeneratedVideo.removeAttribute("target");
     downloadGeneratedVideo.setAttribute("download", "lika-ai-video.mp4");
+    generatedVideo.load();
     resultBox.style.display = "block";
     setVideoStatus("Berhasil! Video siap diputar dan diunduh.");
 
