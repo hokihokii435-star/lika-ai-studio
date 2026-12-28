@@ -457,7 +457,19 @@ async function consumeVideoEvents(stream) {
       const data = dataLines.join("\n");
 
       if (eventName === "error") {
-        throw new Error(data || "Layanan AI mengembalikan error.");
+        let detail = data;
+        try {
+          const parsedError = JSON.parse(data);
+          if (parsedError && typeof parsedError === "object") {
+            detail = parsedError.message || parsedError.error || parsedError.detail || data;
+          } else if (parsedError === null) {
+            detail = "";
+          }
+        } catch (_) {}
+        if (!detail || detail.trim() === "null" || detail.trim() === "undefined") {
+          detail = "Server video Hugging Face gagal memproses job (error kosong). Ini gangguan di layanan generator, bukan prompt kamu. Coba lagi nanti.";
+        }
+        throw new Error(detail);
       }
 
       if (eventName === "complete") {
