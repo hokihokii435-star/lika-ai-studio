@@ -480,18 +480,19 @@ async function consumeVideoEvents(stream) {
           throw new Error("Hasil dari server tidak dapat dibaca.");
         }
 
-        const first = Array.isArray(payload) ? payload[0] : null;
+        // The new Space returns [video_component, downloadable_file, seed]. Prefer the downloadable file output.
+        const first = Array.isArray(payload) ? (payload[1] ?? payload[0]) : null;
 
         if (typeof first === "string") {
           return first.startsWith("http")
             ? first
-            : "https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space/gradio_api/file=" + first;
+            : "https://saravutw-wan2-2-i2v-lightning-4-8step-custom.hf.space/gradio_api/file=" + first;
         }
 
         if (first && typeof first === "object") {
           if (first.url) return first.url;
           if (first.path) {
-            return "https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space/gradio_api/file=" + first.path;
+            return "https://saravutw-wan2-2-i2v-lightning-4-8step-custom.hf.space/gradio_api/file=" + first.path;
           }
         }
 
