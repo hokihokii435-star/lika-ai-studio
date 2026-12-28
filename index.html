@@ -402,8 +402,9 @@ document.getElementById("saveHFToken")?.addEventListener("click", async () => {
     } finally {
       if (button) button.disabled = false;
     }
-  } catch (_) {
-    if (hfTokenStatus) hfTokenStatus.textContent = "Gagal memeriksa koneksi. Token tetap tersimpan lokal; coba periksa jaringan.";
+  } catch (error) {
+    const detail = error && typeof error.message === "string" ? error.message : String(error);
+    if (hfTokenStatus) hfTokenStatus.textContent = "Token tersimpan lokal, tetapi tes video belum berhasil: " + detail;
   }
 });
 document.getElementById("clearHFToken")?.addEventListener("click", () => {
