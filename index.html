@@ -6,6 +6,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lika AI Studio</title>
 <style>
+.hf-auth-panel{margin:14px 0;padding:12px;border:1px solid var(--border-color,#555);border-radius:10px}
+.hf-auth-panel input{width:100%;box-sizing:border-box;margin:6px 0 10px;padding:10px;border-radius:8px}
+.hf-auth-panel .button-row{display:flex;gap:8px;flex-wrap:wrap}
+.hf-auth-panel a{display:inline-block;margin-top:6px}
+</style>
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#0b1020;color:white;font-family:Arial,sans-serif}
 header{text-align:center;padding:18px}
@@ -82,7 +87,17 @@ label{display:block;margin-top:12px;color:#cbd5e1}
 <a id="downloadGeneratedVideo" class="download" href="#" target="_blank" rel="noopener">⬇️ BUKA / UNDUH VIDEO MP4</a>
 </div>
 
-<p class="small">Generator memakai Wan 2.2 melalui layanan GPU publik. Proses bisa antre atau gagal ketika layanan sedang sibuk. Durasi maksimal 4,5 detik.</p>
+<div class="hf-auth-panel">
+<label for="hfAccessToken">Token Hugging Face (opsional, untuk kuota gratis akun)</label>
+<input id="hfAccessToken" type="password" autocomplete="off" placeholder="hf_..." spellcheck="false">
+<div class="button-row">
+<button id="saveHFToken" type="button">SIMPAN TOKEN</button>
+<button id="clearHFToken" type="button">HAPUS TOKEN</button>
+</div>
+<p id="hfTokenStatus" class="small">Tanpa token, LIKA memakai kuota pengunjung anonim yang sangat terbatas. Token disimpan hanya di perangkat ini.</p>
+<a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Buat token Hugging Face gratis (Read)</a>
+</div>
+<p class="small">Generator memakai Wan 2.2 melalui GPU publik Hugging Face. Akun gratis memiliki kuota harian; tidak perlu kartu kredit. Durasi maksimal 4,5 detik.</p>
 </div>
 
 <!-- AI IMAGE -->
