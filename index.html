@@ -258,7 +258,9 @@ document.getElementById("likaChatVideo").addEventListener("click", async () => {
       throw new Error(detail);
     }
     const sourceVideoUrl = await consumeVideoEvents(response.body);
-    const fileResponse = await fetch(WORKER_URL + "/video?url=" + encodeURIComponent(sourceVideoUrl));
+    const fileResponse = sourceVideoUrl.startsWith("data:video/")
+      ? await fetch(sourceVideoUrl)
+      : await fetch(WORKER_URL + "/video?url=" + encodeURIComponent(sourceVideoUrl));
     if (!fileResponse.ok) throw new Error("Gagal mengambil video: HTTP " + fileResponse.status);
     const blob = await fileResponse.blob();
     if (!blob.size || !blob.type.includes("video")) throw new Error("File video tidak valid.");
