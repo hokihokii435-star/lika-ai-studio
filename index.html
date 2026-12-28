@@ -320,6 +320,61 @@ try {
     if (hfTokenStatus) hfTokenStatus.textContent = "Token akun gratis tersimpan di perangkat ini.";
   }
 } catch (_) {}
+async function runHfConnectionSmoke(token) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 320;
+  canvas.height = 240;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas tidak tersedia untuk tes koneksi.");
+  ctx.fillStyle = "#87bee6"; ctx.fillRect(0, 0, 320, 150);
+  ctx.fillStyle = "#559150"; ctx.fillRect(0, 150, 320, 40);
+  ctx.fillStyle = "#414146"; ctx.fillRect(0, 190, 320, 50);
+  ctx.fillStyle = "#ebb42d"; ctx.fillRect(75, 95, 175, 80);
+  ctx.fillStyle = "#5096c3"; ctx.fillRect(95, 110, 50, 30);
+  ctx.fillRect(155, 110, 65, 30);
+  ctx.fillStyle = "#191919";
+  ctx.beginPath(); ctx.arc(120, 180, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(210, 180, 15, 0, Math.PI * 2); ctx.fill();
+  const imageBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!imageBlob) throw new Error("Gambar tes tidak dapat dibuat.");
+  const form = new FormData();
+  form.append("image", imageBlob, "lika-connection-test.png");
+  form.append("params", JSON.stringify({
+    prompt: "A small yellow bus moves slowly forward on a quiet street, smooth natural motion, stable camera",
+    duration_seconds: 0.5,
+    steps: 1
+  }));
+  const response = await fetch(WORKER_URL + "/generate", {
+    method: "POST",
+    headers: { "X-HF-Token": token },
+    body: form
+  });
+  if (!response.ok || !response.body) {
+    let detail = "HTTP " + response.status;
+    try { const data = await response.clone().json(); if (data.error) detail = data.error; } catch (_) {}
+    throw new Error(detail);
+  }
+  const sourceVideoUrl = await consumeVideoEvents(response.body);
+  const fileResponse = sourceVideoUrl.startsWith("data:video/")
+    ? await fetch(sourceVideoUrl)
+    : await fetch(WORKER_URL + "/video?url=" + encodeURIComponent(sourceVideoUrl));
+  if (!fileResponse.ok) throw new Error("Pengambilan MP4 gagal: HTTP " + fileResponse.status);
+  const videoBlob = await fileResponse.blob();
+  const head = new Uint8Array(await videoBlob.slice(0, 64).arrayBuffer());
+  const signature = head.length >= 8 ? String.fromCharCode(head[4], head[5], head[6], head[7]) : "";
+  if (videoBlob.size < 4096 || signature !== "ftyp") {
+    throw new Error("Hasil tes bukan file MP4 yang valid.");
+  }
+  if (window.likaGeneratedVideoUrl) URL.revokeObjectURL(window.likaGeneratedVideoUrl);
+  window.likaGeneratedVideoUrl = URL.createObjectURL(videoBlob);
+  generatedVideo.src = window.likaGeneratedVideoUrl;
+  downloadGeneratedVideo.href = window.likaGeneratedVideoUrl;
+  downloadGeneratedVideo.setAttribute("download", "lika-video-connection-test.mp4");
+  generatedVideo.load();
+  resultBox.style.display = "block";
+  videoStatus.textContent = "Tes berhasil: MP4 valid, siap diputar dan diunduh.";
+  return videoBlob.size;
+}
 document.getElementById("saveHFToken")?.addEventListener("click", async () => {
   const token = getHfAccessToken();
   if (!token.startsWith("hf_")) {
@@ -338,7 +393,15 @@ document.getElementById("saveHFToken")?.addEventListener("click", async () => {
       if (hfTokenStatus) hfTokenStatus.textContent = result.error || "Token belum dapat diverifikasi.";
       return;
     }
-    if (hfTokenStatus) hfTokenStatus.textContent = "Token valid dan tersimpan di perangkat ini. LIKA siap memakai kuota akun gratis.";
+    if (hfTokenStatus) hfTokenStatus.textContent = "Token valid. Menjalankan tes video otomatis singkat...";
+    const button = document.getElementById("saveHFToken");
+    if (button) button.disabled = true;
+    try {
+      const bytes = await runHfConnectionSmoke(token);
+      if (hfTokenStatus) hfTokenStatus.textContent = "Berhasil! Generator menghasilkan MP4 valid (" + bytes.toLocaleString("id-ID") + " byte). Token tersimpan dan LIKA siap digunakan.";
+    } finally {
+      if (button) button.disabled = false;
+    }
   } catch (_) {
     if (hfTokenStatus) hfTokenStatus.textContent = "Gagal memeriksa koneksi. Token tetap tersimpan lokal; coba periksa jaringan.";
   }
