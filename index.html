@@ -320,7 +320,7 @@ try {
     if (hfTokenStatus) hfTokenStatus.textContent = "Token akun gratis tersimpan di perangkat ini.";
   }
 } catch (_) {}
-document.getElementById("saveHFToken")?.addEventListener("click", () => {
+document.getElementById("saveHFToken")?.addEventListener("click", async () => {
   const token = getHfAccessToken();
   if (!token.startsWith("hf_")) {
     if (hfTokenStatus) hfTokenStatus.textContent = "Masukkan token Hugging Face yang diawali hf_.";
@@ -328,9 +328,19 @@ document.getElementById("saveHFToken")?.addEventListener("click", () => {
   }
   try {
     localStorage.setItem("lika_hf_token", token);
-    if (hfTokenStatus) hfTokenStatus.textContent = "Token tersimpan di perangkat ini. LIKA akan menggunakannya untuk antrean GPU.";
+    if (hfTokenStatus) hfTokenStatus.textContent = "Memeriksa token ke Hugging Face...";
+    const response = await fetch(WORKER_URL + "/hf-token/check", {
+      method: "POST",
+      headers: { "X-HF-Token": token }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) {
+      if (hfTokenStatus) hfTokenStatus.textContent = result.error || "Token belum dapat diverifikasi.";
+      return;
+    }
+    if (hfTokenStatus) hfTokenStatus.textContent = "Token valid dan tersimpan di perangkat ini. LIKA siap memakai kuota akun gratis.";
   } catch (_) {
-    if (hfTokenStatus) hfTokenStatus.textContent = "Penyimpanan lokal tidak tersedia di browser ini.";
+    if (hfTokenStatus) hfTokenStatus.textContent = "Gagal memeriksa koneksi. Token tetap tersimpan lokal; coba periksa jaringan.";
   }
 });
 document.getElementById("clearHFToken")?.addEventListener("click", () => {
