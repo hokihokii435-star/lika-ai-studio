@@ -19,10 +19,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download repository source
+        run: |
+          curl -L --fail https://github.com/hokihokii435-star/lika-ai-studio/archive/refs/heads/main.zip -o source.zip
+          unzip -q source.zip -d source
+          cp -R source/lika-ai-studio-main/. .
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
