@@ -36,6 +36,19 @@ label{display:block;margin-top:12px;color:#cbd5e1}
 <p class="small">AI Video • AI Image • AI Voice • Voice Editor</p>
 </header>
 
+<!-- LIKA AI ASSISTANT -->
+<div class="card">
+<h3>🤖 LIKA AI ASSISTANT</h3>
+<p>Tanya ide video, minta dibuatkan storyboard, prompt gerakan, atau naskah narasi.</p>
+<div id="likaChatMessages" style="height:230px;overflow-y:auto;background:#0d1528;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px">
+<div style="padding:10px;background:#24314b;border-radius:9px">Halo! Aku LIKA Assistant. Mau bikin video seperti apa?</div>
+</div>
+<label for="likaChatInput">Pesan kamu</label>
+<textarea id="likaChatInput" maxlength="3000" placeholder="Contoh: Buat konsep animasi pendakian gunung 3 bagian..."></textarea>
+<button id="likaChatSend" type="button">KIRIM PESAN</button>
+<p id="likaChatStatus" class="small">Asisten menggunakan kuota gratis Cloudflare AI. Ada batas pemakaian harian.</p>
+</div>
+
 <!-- AI VIDEO -->
 <div class="card">
 <h3>🎬 AI VIDEO GENERATOR</h3>
@@ -156,6 +169,70 @@ label{display:block;margin-top:12px;color:#cbd5e1}
 
 <script>
 const WORKER_URL = "https://lika-ai-video.hokihokii435.workers.dev";
+
+/* =========================
+   LIKA AI ASSISTANT
+========================= */
+const likaChatMessages = document.getElementById("likaChatMessages");
+const likaChatInput = document.getElementById("likaChatInput");
+const likaChatSend = document.getElementById("likaChatSend");
+const likaChatStatus = document.getElementById("likaChatStatus");
+const likaChatHistory = [];
+
+function addLikaChatMessage(role, content) {
+  const bubble = document.createElement("div");
+  bubble.style.cssText = "padding:10px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:94%;";
+  bubble.style.alignSelf = role === "user" ? "flex-end" : "flex-start";
+  bubble.style.background = role === "user" ? "#51409a" : "#24314b";
+  bubble.textContent = content;
+  likaChatMessages.appendChild(bubble);
+  likaChatMessages.scrollTop = likaChatMessages.scrollHeight;
+}
+
+likaChatSend.addEventListener("click", async () => {
+  const message = likaChatInput.value.trim();
+  if (!message) {
+    likaChatStatus.textContent = "Tulis pesan terlebih dahulu.";
+    return;
+  }
+
+  likaChatHistory.push({ role: "user", content: message });
+  addLikaChatMessage("user", message);
+  likaChatInput.value = "";
+  likaChatSend.disabled = true;
+  likaChatSend.textContent = "⏳ MENJAWAB...";
+  likaChatStatus.textContent = "LIKA Assistant sedang berpikir...";
+
+  try {
+    const response = await fetch(WORKER_URL + "/assistant", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: likaChatHistory.slice(-10) })
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+    if (!data.reply) throw new Error("Jawaban asisten kosong.");
+
+    likaChatHistory.push({ role: "assistant", content: data.reply });
+    addLikaChatMessage("assistant", data.reply);
+    likaChatStatus.textContent = "Siap membantu lagi.";
+  } catch (error) {
+    likaChatHistory.pop();
+    likaChatStatus.textContent = "Gagal: " + (error.message || String(error));
+    addLikaChatMessage("assistant", "Maaf, belum bisa menjawab. Coba lagi sebentar.");
+  } finally {
+    likaChatSend.disabled = false;
+    likaChatSend.textContent = "KIRIM PESAN";
+  }
+});
+
+likaChatInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    likaChatSend.click();
+  }
+});
 
 /* =========================
    AI VIDEO
