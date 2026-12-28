@@ -448,9 +448,10 @@ generateButton.addEventListener("click", async () => {
     }
 
     const sourceVideoUrl = await consumeVideoEvents(response.body);
-    const encodedVideoUrl = encodeURIComponent(sourceVideoUrl);
-    setVideoStatus("Mengunduh hasil video untuk diputar...");
-    const fileResponse = await fetch(WORKER_URL + "/video?url=" + encodedVideoUrl);
+    setVideoStatus("Menyiapkan hasil video untuk diputar...");
+    const fileResponse = sourceVideoUrl.startsWith("data:video/")
+      ? await fetch(sourceVideoUrl)
+      : await fetch(WORKER_URL + "/video?url=" + encodeURIComponent(sourceVideoUrl));
     if (!fileResponse.ok) {
       let detail = "HTTP " + fileResponse.status;
       try {
