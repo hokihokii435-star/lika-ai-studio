@@ -267,11 +267,14 @@ generateButton.addEventListener("click", async () => {
       throw new Error(message);
     }
 
-    const videoUrl = await consumeVideoEvents(response.body);
-    generatedVideo.src = videoUrl;
-    downloadGeneratedVideo.href = videoUrl;
+    const sourceVideoUrl = await consumeVideoEvents(response.body);
+    const encodedVideoUrl = encodeURIComponent(sourceVideoUrl);
+    generatedVideo.src = WORKER_URL + "/video?url=" + encodedVideoUrl;
+    downloadGeneratedVideo.href = WORKER_URL + "/download?url=" + encodedVideoUrl;
+    downloadGeneratedVideo.removeAttribute("target");
+    downloadGeneratedVideo.setAttribute("download", "lika-ai-video.mp4");
     resultBox.style.display = "block";
-    setVideoStatus("Berhasil! Video AI sudah selesai dibuat.");
+    setVideoStatus("Berhasil! Video siap diputar dan diunduh.");
 
   } catch (error) {
     setVideoStatus("Gagal membuat video: " + (error.message || String(error)));
